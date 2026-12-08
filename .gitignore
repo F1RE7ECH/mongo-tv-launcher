@@ -1,0 +1,10 @@
+# Gradle / Android Studio
+.gradle/
+local.properties
+*.iml
+.idea/
+build/
+app/build/
+
+# OS
+.DS_Store
