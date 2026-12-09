@@ -69,7 +69,7 @@ to pick a different home app. Three levels, easiest first:
 
 ## Versions
 
-- Kotlin 2.0.20, AGP 8.5.2, Gradle 8.9
+- Kotlin 2.0.20, AGP 8.7.2, Gradle 8.9
 - Compose BOM 2026.09.00, `androidx.tv:tv-material:1.0.0`,
   `androidx.tv:tv-foundation:1.0.0`, `activity-compose:1.13.0`
-- minSdk 21, targetSdk 34 — runs on Android 5.0+ TVs
+- minSdk 21, targetSdk 35, compileSdk 35 — runs on Android 5.0+ TVs
