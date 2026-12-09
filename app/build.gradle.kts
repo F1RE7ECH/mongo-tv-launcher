@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.mongo.tvlauncher"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.mongo.tvlauncher"
         minSdk = 21
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1"
     }
