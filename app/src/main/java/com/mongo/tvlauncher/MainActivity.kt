@@ -32,6 +32,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.tv.material3.Card
+import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
@@ -120,6 +128,21 @@ private fun LauncherScreen(apps: List<TvApp>) {
             now = Date()
         }
     }
+    // Focus memory: tile last focused (Settings first run), restored on
+    // launch and when returning from a launched app.
+    var lastFocusedKey by rememberSaveable { mutableStateOf("settings") }
+    val focusRequester = remember { FocusRequester() }
+    val lifecycleOwner = context as ComponentActivity
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                runCatching { focusRequester.requestFocus() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     val clock = remember(now) {
         SimpleDateFormat("EEEE d MMMM  •  h:mm a", Locale.getDefault()).format(now)
     }
@@ -157,6 +180,10 @@ private fun LauncherScreen(apps: List<TvApp>) {
                     AppCard(
                         label = "Settings",
                         icon = null,
+                        modifier = if (lastFocusedKey == "settings") {
+                            Modifier.focusRequester(focusRequester)
+                        } else Modifier,
+                        onFocused = { lastFocusedKey = "settings" },
                         onClick = {
                             context.startActivity(
                                 Intent(Settings.ACTION_SETTINGS)
@@ -165,10 +192,14 @@ private fun LauncherScreen(apps: List<TvApp>) {
                         },
                     )
                 }
-                items(apps) { app ->
+                items(apps, key = { it.packageName }) { app ->
                     AppCard(
                         label = app.label,
                         icon = app.icon,
+                        modifier = if (lastFocusedKey == app.packageName) {
+                            Modifier.focusRequester(focusRequester)
+                        } else Modifier,
+                        onFocused = { lastFocusedKey = app.packageName },
                         onClick = { launchApp(context, app) },
                     )
                 }
@@ -178,10 +209,19 @@ private fun LauncherScreen(apps: List<TvApp>) {
 }
 
 @Composable
-private fun AppCard(label: String, icon: Drawable?, onClick: () -> Unit) {
+private fun AppCard(
+    label: String,
+    icon: Drawable?,
+    modifier: Modifier = Modifier,
+    onFocused: () -> Unit = {},
+    onClick: () -> Unit,
+) {
     Card(
         onClick = onClick,
-        modifier = Modifier.size(width = 200.dp, height = 150.dp),
+        scale = CardDefaults.scale(focusedScale = 1.1f),
+        modifier = modifier
+            .size(width = 200.dp, height = 150.dp)
+            .onFocusChanged { if (it.isFocused) onFocused() },
     ) {
         Column(
             modifier = Modifier
