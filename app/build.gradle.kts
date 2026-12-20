@@ -43,5 +43,5 @@ dependencies {
 
     // Compose for TV — TV-adapted Material 3 components with D-pad focus.
     implementation("androidx.tv:tv-material:1.1.0")
-    implementation("androidx.tv:tv-foundation:1.1.0")
+    implementation("androidx.tv:tv-foundation:1.0.0")
 }
